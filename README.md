@@ -2,6 +2,8 @@
 
 OpenAction API plugin for OpenDeck that connects to Rocrail to control model trains using a Stream Deck or any clone supported by OpenDeck.
 
+> **Disclaimer:** This is an unofficial, community plugin. It is not developed, endorsed, or supported by Rocrail or by the OpenDeck project. It is maintained by an independent third party (Achim Marikar).
+
 This is the initial version of the plugin, mainly created with Cursor AI and tested with an Ajazz AKP03E (rev. 2) on Linux.
 
 ## Screenshots
