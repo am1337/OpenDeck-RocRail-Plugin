@@ -101,15 +101,9 @@
     "pi.option.throttleView.speed": "速度 &amp; 方向",
     "pi.option.throttleView.speedonly": "速度のみ",
     "pi.option.throttleView.directiononly": "方向のみ",
-    "pi.section.http": "機関車画像の設定",
-    "pi.hint.http": "RocRail サーバーの HTTP サーバーを有効にする必要があります。",
-    "pi.label.httpPort": "HTTP ポート",
-    "pi.placeholder.httpPort": "8080",
-    "pi.label.httpBasePath": "機関車画像の HTTP パス（既定は /）",
-    "pi.placeholder.httpBasePath": "/",
-    "pi.label.httpIconBasePath": "ファンクションアイコンの HTTP パス（空欄 = 機関車画像と同じ）",
-    "pi.placeholder.httpIconBasePath": "空欄 = 画像と同じ",
-    "pi.label.accessorySvgBasePath": "アクセサリ SVG テーマの HTTP パス（空欄 = 内蔵シンボル）",
-    "pi.placeholder.accessorySvgBasePath": "/svg/themes/SpDrS60"
+    "pi.section.images": "・・",
+    "pi.hint.images": "Rocrailー（datareq、TCPー）。",
+    "pi.label.svgThemeName": "Rocrail SVGー（ = ーーー）",
+    "pi.placeholder.svgThemeName": "SpDrS60"
   }
 }

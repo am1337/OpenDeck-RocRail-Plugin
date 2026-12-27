@@ -23,20 +23,25 @@ This is the initial version of the plugin, mainly created with Cursor AI and tes
 ## Requirements
 
 - [OpenDeck](https://github.com/nekename/OpenDeck)
-- [Rocrail](https://wiki.rocrail.net) running with client access (**Client Service**, default port **8051**), http access (**Rocweb**, default port **8080**) and activated **license key**
+- [Rocrail](https://wiki.rocrail.net) running with client access (**Client Service**, default port **8051**) and activated **license key**. Loco images, function icons and accessory symbols are fetched over the same connection (`datareq`), so the Rocweb HTTP service is not required.
 - Node.js **20 or newer** (If missing, please install it. A restart afterwards might be necessary). Using debian or derivates: *sudo apt install nodejs*
 
 ## Build (optional)
 
-1. Install dependencies:
-   ```bash
-   cd com.marikar.rocrailcontrol.sdPlugin
-   npm install
-   ```
-2. Create archive
-   zip -r com.marikar.rocrailcontrol.streamDeckPlugin com.marikar.rocrailcontrol.sdPlugin
-   
-or just run ```./createPackage.sh```
+**1. Install dependencies:**
+
+```bash
+cd com.marikar.rocrailcontrol.sdPlugin
+npm install
+```
+
+**2. Create archive:**
+
+```bash
+zip -r com.marikar.rocrailcontrol.streamDeckPlugin com.marikar.rocrailcontrol.sdPlugin
+```
+
+or just run `./createPackage.sh`
 
 ## Installation
 
@@ -50,7 +55,7 @@ or just run ```./createPackage.sh```
 
 `Rocrail server connection settings` **IP address of the RocRail server** and **TCP port of the Rocrail server** must be set if server does not run on localhost and default port.
 
-`Loco image settings` **HTTP port** and **HTTP path for loco images** must be set if HTTP-Server does not run on default port or images of a subfolder shall be used.
+`Loco images, function icons & accessory symbols` **Rocrail SVG theme for accessory symbols** may be set to pick a specific Rocrail SVG theme (empty = server default theme). Loco images, function icons and accessory symbols are fetched via `datareq` through the same TCP connection — no HTTP/Rocweb server needed.
 
 
 ## Button configuration

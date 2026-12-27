@@ -101,15 +101,9 @@
     "pi.option.throttleView.speed": "Vitesse &amp; direction",
     "pi.option.throttleView.speedonly": "Vitesse uniquement",
     "pi.option.throttleView.directiononly": "Direction uniquement",
-    "pi.section.http": "Réglages des images de locomotives",
-    "pi.hint.http": "Le serveur HTTP du serveur RocRail doit être activé.",
-    "pi.label.httpPort": "Port HTTP",
-    "pi.placeholder.httpPort": "8080",
-    "pi.label.httpBasePath": "Chemin HTTP pour les images de locomotives (par défaut /)",
-    "pi.placeholder.httpBasePath": "/",
-    "pi.label.httpIconBasePath": "Chemin HTTP pour les icônes de fonction (vide = comme les images)",
-    "pi.placeholder.httpIconBasePath": "vide = comme les images",
-    "pi.label.accessorySvgBasePath": "Chemin HTTP du thème SVG accessoires (vide = symboles intégrés)",
-    "pi.placeholder.accessorySvgBasePath": "/svg/themes/SpDrS60"
+    "pi.section.images": "Images de locos, icônes de fonctions & symboles d'accessoires",
+    "pi.hint.images": "Les fichiers sont récupérés via le service client Rocrail (datareq, même port TCP).",
+    "pi.label.svgThemeName": "Thème SVG Rocrail pour les symboles d'accessoires (vide = thème par défaut du serveur)",
+    "pi.placeholder.svgThemeName": "SpDrS60"
   }
 }

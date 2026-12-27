@@ -1339,25 +1339,25 @@ class RocrailPlugin {
     }
   }
 
-  /** Fetch a Rocrail SVG-theme icon (e.g. /svg/themes/SpDrS60/turnoutleft-t.svg); misses cached as null. */
+  /** Fetch a Rocrail SVG-theme icon via `<datareq type="svg">` (e.g. turnoutleft-t.svg); misses cached as null. */
   async _loadAccessoryIconBuffer(fileName) {
-    const basePath = (this.globalSettings.accessorySvgBasePath ?? '').trim();
-    if (!basePath || !fileName) return null;
-    if (this._accessoryIconByFile.has(fileName)) return this._accessoryIconByFile.get(fileName);
+    const themeName = (this.globalSettings.svgThemeName ?? '').trim();
+    if (!fileName) return null;
+    const cacheKey = `${themeName}|${fileName}`;
+    if (this._accessoryIconByFile.has(cacheKey)) return this._accessoryIconByFile.get(cacheKey);
     let buf = null;
-    const url = this._buildHttpFileUrl(fileName, basePath);
     try {
-      const res = await fetch(url, { redirect: 'follow' });
-      if (res.ok) {
-        buf = Buffer.from(await res.arrayBuffer());
-        if (PLUGIN_DEBUG) this.log(`accessory icon fetched file=${fileName} bytes=${buf.length}`);
-      } else {
-        this.log(`accessory icon fetch failed status=${res.status} file=${fileName}`);
-      }
+      buf = await this.rocrail?.fetchDataReqFile({
+        type: 'svg',
+        filename: fileName,
+        themename: themeName,
+      });
+      if (buf && PLUGIN_DEBUG) this.log(`accessory icon fetched file=${fileName} bytes=${buf.length}`);
+      else if (!buf) this.log(`accessory icon fetch miss file=${fileName}`);
     } catch (e) {
       this.log(`accessory icon fetch error file=${fileName}: ${e?.message || String(e)}`);
     }
-    this._accessoryIconByFile.set(fileName, buf);
+    this._accessoryIconByFile.set(cacheKey, buf);
     return buf;
   }
 
@@ -1540,55 +1540,26 @@ class RocrailPlugin {
     if (refreshAll) await this.refreshAllDevices();
   }
 
-  /**
-   * Build an HTTP URL for a Rocrail file served by the image / web service.
-   * @param {string} fileName
-   * @param {string} basePathSetting Configured base path (`httpBasePath` for images, icon base path for icons).
-   */
-  _buildHttpFileUrl(fileName, basePathSetting) {
-    const name = (fileName || '').trim();
-    if (!name) return null;
-    const host = this.globalSettings.host || '127.0.0.1';
-    const httpPort = parseInt(this.globalSettings.httpPort || '8080', 10);
-    let basePath = (basePathSetting ?? '/').trim() || '/';
-    if (!basePath.startsWith('/')) basePath = `/${basePath}`;
-    if (basePath !== '/' && !basePath.endsWith('/')) basePath += '/';
-    const pathPrefix = basePath === '/' ? '' : basePath.replace(/\/$/, '');
-    const urlPath = pathPrefix
-      ? `${pathPrefix}/${encodeURIComponent(name)}`
-      : `/${encodeURIComponent(name)}`;
-    return `http://${host}:${httpPort}${urlPath}`;
-  }
 
-  /** Function-icon base path: dedicated `httpIconBasePath` when set, otherwise the shared image base path. */
-  _iconBasePathSetting() {
-    const v = (this.globalSettings.httpIconBasePath ?? '').trim();
-    return v !== '' ? v : (this.globalSettings.httpBasePath ?? '/');
-  }
-
-  /** Fetch + render a Rocrail function icon onto an OLED tile; cached in memory and on disk like loco images. */
+  /** Fetch + render a Rocrail function icon via `<datareq type="image">`; cached in memory and on disk like loco images. */
   async _loadFunctionIconDataUri(iconName, on) {
     const name = (iconName || '').trim();
     if (!name) return null;
-    const url = this._buildHttpFileUrl(name, this._iconBasePathSetting());
-    if (!url) return null;
 
-    let sourceBuffer = this._fnIconSourceByUrl.get(url);
+    let sourceBuffer = this._fnIconSourceByUrl.get(name);
     if (sourceBuffer === undefined) {
       sourceBuffer = null;
       try {
-        if (PLUGIN_DEBUG) this.log(`loading function icon via http icon=${name} url=${url}`);
-        const res = await fetch(url, { redirect: 'follow' });
-        if (res.ok) {
-          sourceBuffer = Buffer.from(await res.arrayBuffer());
-          if (PLUGIN_DEBUG) this.log(`http icon fetched icon=${name} bytes=${sourceBuffer.length}`);
-        } else {
-          this.log(`http icon fetch failed status=${res.status} icon=${name}`);
+        sourceBuffer = await this.rocrail?.fetchDataReqFile({ type: 'image', filename: name });
+        if (sourceBuffer && PLUGIN_DEBUG) {
+          this.log(`function icon fetched icon=${name} bytes=${sourceBuffer.length}`);
+        } else if (!sourceBuffer) {
+          this.log(`function icon fetch miss icon=${name}`);
         }
       } catch (e) {
-        this.log(`http icon fetch error icon=${name}: ${e?.message || String(e)}`);
+        this.log(`function icon fetch error icon=${name}: ${e?.message || String(e)}`);
       }
-      this._fnIconSourceByUrl.set(url, sourceBuffer);
+      this._fnIconSourceByUrl.set(name, sourceBuffer);
     }
     if (!sourceBuffer) return null;
 
@@ -1616,18 +1587,15 @@ class RocrailPlugin {
 
     const imageName = (loco.image || '').trim();
     if (imageName) {
-      const url = this._buildHttpFileUrl(imageName, this.globalSettings.httpBasePath ?? '/');
       try {
-        if (PLUGIN_DEBUG) this.log(`loading loco image via http loco=${loco.id} url=${url}`);
-        const res = await fetch(url, { redirect: 'follow' });
-        if (res.ok) {
-          sourceBuffer = Buffer.from(await res.arrayBuffer());
-          if (PLUGIN_DEBUG) this.log(`http image fetched loco=${loco.id} bytes=${sourceBuffer.length}`);
-        } else {
-          this.log(`http image fetch failed status=${res.status} loco=${loco.id}`);
+        sourceBuffer = await this.rocrail?.fetchDataReqFile({ type: 'image', filename: imageName });
+        if (sourceBuffer && PLUGIN_DEBUG) {
+          this.log(`loco image fetched loco=${loco.id} file=${imageName} bytes=${sourceBuffer.length}`);
+        } else if (!sourceBuffer) {
+          this.log(`loco image fetch miss loco=${loco.id} file=${imageName}`);
         }
       } catch (e) {
-        this.log(`http image fetch error loco=${loco.id}: ${e?.message || String(e)}`);
+        this.log(`loco image fetch error loco=${loco.id}: ${e?.message || String(e)}`);
       }
     } else {
       if (PLUGIN_DEBUG) this.log(`no loco image file loco=${loco.id}, composite text-only`);

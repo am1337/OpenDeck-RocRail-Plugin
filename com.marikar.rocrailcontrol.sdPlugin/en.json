@@ -105,15 +105,9 @@
     "pi.hint.speed": "Step applied to the loco speed per dial tick. The unit follows the locomotive: percent, or km/h when the loco runs in km/h mode (V_mode). Rotating also scrolls the loco list while no loco is selected; the step only applies in throttle mode.",
     "pi.label.speedStep": "Speed step per dial tick (% or km/h)",
     "pi.placeholder.speedStep": "empty = 5",
-    "pi.section.http": "Loco image settings",
-    "pi.hint.http": "The HTTP server in the RocRail server must be enabled.",
-    "pi.label.httpPort": "HTTP port",
-    "pi.placeholder.httpPort": "8080",
-    "pi.label.httpBasePath": "HTTP path for loco images (default is /)",
-    "pi.placeholder.httpBasePath": "/",
-    "pi.label.httpIconBasePath": "HTTP path for function icons (empty = same as loco images)",
-    "pi.placeholder.httpIconBasePath": "empty = same as images",
-    "pi.label.accessorySvgBasePath": "HTTP path for accessory SVG theme (empty = built-in symbols)",
-    "pi.placeholder.accessorySvgBasePath": "/svg/themes/SpDrS60"
+    "pi.section.images": "Loco images, function icons & accessory symbols",
+    "pi.hint.images": "Files are fetched from the Rocrail client service (datareq, same port as the TCP connection).",
+    "pi.label.svgThemeName": "Rocrail SVG theme for accessory symbols (empty = server default theme)",
+    "pi.placeholder.svgThemeName": "SpDrS60"
   }
 }

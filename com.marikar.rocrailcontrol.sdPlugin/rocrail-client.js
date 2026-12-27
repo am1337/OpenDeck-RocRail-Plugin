@@ -62,6 +62,9 @@ function parseAttrs(str) {
   return attrs;
 }
 
+/** `<datareq>` type constants (rocrail wrapper): file classes requestable over the client service. */
+const DATAREQ_TYPES = { image: 0, smallimage: 1, svg: 2, svglist: 3 };
+
 /** Interpret Rocrail / Rocview XML attribute values as booleans (decoder f0–f32, etc.). */
 function rocrailAttrBool(v) {
   if (v === true || v === 1) return true;
@@ -871,6 +874,9 @@ function isBroadcastXml(body, head) {
   if (/<cmderr/i.test(s)) return true;
   if (/<rnacc/i.test(s)) return true;
   if (/<stlink/i.test(s)) return true;
+  // File responses are consumed by the datareq collector in _onData; a stray one must
+  // never resolve an unrelated pending request.
+  if (/<(datareq|svglist)[\s>]/i.test(s)) return true;
   if (/<(sensor|sw|co|fb|bk|st|sg|output|module|zlevel)\s/i.test(s)) return true;
   if (/<plan\s/i.test(s) && !/<lclist>/i.test(body) && head?.waitKind === 'lclist') return true;
 
@@ -903,6 +909,13 @@ export class RocrailClient {
     this.onPush = null;
     /** @type {null | (() => void)} Called when the TCP socket closes so the plugin can reconnect. */
     this.onClose = null;
+    /**
+     * Active `<datareq>` file fetch. Requests serialize via _ioChain, so at most one
+     * waiter exists at a time; response parts accumulate in `parts`.
+     * @type {null | { type: string, filename: string, expectSvgList: boolean,
+     *                 parts: Map<number, string>, resolve: Function, timer: any }}
+     */
+    this._datareqWaiter = null;
   }
 
   get connected() {
@@ -927,6 +940,7 @@ export class RocrailClient {
         // No-op once 'connect' resolved; otherwise keeps the promise (and the
         // serialized init chain) from hanging forever on a stalled connect.
         reject(new Error('socket closed before connect'));
+        this._finishDataReqWaiter(null);
         while (this._pending.length) {
           const p = this._pending.shift();
           clearTimeout(p?.timer);
@@ -984,6 +998,9 @@ export class RocrailClient {
         this.onPush?.(body, info.name || '');
       } catch (e) {
         this.log(`onPush handler error: ${e?.message || String(e)}`);
+      }
+      if (this._feedDataReqBody(body)) {
+        continue;
       }
       if (this._pending.length === 0) {
         if (RR_DEBUG && !isBroadcastXml(body, null)) {
@@ -1063,6 +1080,121 @@ export class RocrailClient {
 
     this._ioChain = this._ioChain.then(run, run);
     return this._ioChain;
+  }
+
+  /**
+   * Fetch a file from the Rocrail server via `<datareq>` over the client service —
+   * same mechanism Rocview/mobile clients use; no HTTP/Rocweb needed.
+   *
+   * @param {'image'|'smallimage'|'svg'|'svglist'} type image/smallimage = imgpath files,
+   *        svg = theme svg (uses themename), svglist = whole theme document
+   * @param {string} filename basename incl. extension (e.g. `br103.png`, `turnoutleft-t.svg`)
+   * @param {string} [themename] theme name for type 'svg'/'svglist' (server default when empty)
+   * @param {number} [timeoutMs]
+   * @returns {Promise<Buffer|null>} file bytes, or null when missing/failed/timeout
+   */
+  fetchDataReqFile({ type = 'image', filename = '', themename = '', timeoutMs = 15000 } = {}) {
+    const run = () =>
+      new Promise((resolve) => {
+        const name = (filename || '').trim();
+        if (!this.socket || !this.socket.writable || !name || DATAREQ_TYPES[type] == null) {
+          resolve(null);
+          return;
+        }
+        const waiter = {
+          type,
+          filename: name,
+          expectSvgList: type === 'svglist',
+          parts: new Map(),
+          resolve,
+          timer: setTimeout(() => {
+            if (this._datareqWaiter === waiter) {
+              this._datareqWaiter = null;
+              this.log(`datareq timeout type=${type} file=${name}`);
+              resolve(null);
+            }
+          }, timeoutMs),
+        };
+        waiter.timer.unref?.();
+        this._datareqWaiter = waiter;
+        const themeAttr = themename ? ` themename="${escapeXmlAttr(themename)}"` : '';
+        const xmlMsg = `<datareq cmd="get" type="${DATAREQ_TYPES[type]}" filename="${escapeXmlAttr(name)}"${themeAttr}/>`;
+        if (RR_DEBUG) {
+          this.log(`tx xmlType=datareq body=${xmlMsg}`);
+        } else {
+          this.log(`tx xmlType=datareq type=${type} file=${name}`);
+        }
+        this.socket.write(buildHeader(xmlMsg, 'datareq'), 'utf8', (err) => {
+          if (err && this._datareqWaiter === waiter) {
+            clearTimeout(waiter.timer);
+            this._datareqWaiter = null;
+            resolve(null);
+          }
+        });
+      });
+
+    this._ioChain = this._ioChain.then(run, run);
+    return this._ioChain;
+  }
+
+  /**
+   * Consume `<datareq>` / `<svglist>` bodies: feed the active fetch collector.
+   * Always consumes such bodies — file responses are never valid replies to model/lc
+   * requests and must not resolve an unrelated pending waiter.
+   * @returns {boolean} true when the body was a file response (consumed)
+   */
+  _feedDataReqBody(body) {
+    const isDataReq = /^<datareq[\s>]/.test(body);
+    const isSvgList = /^<svglist[\s>]/.test(body);
+    if (!isDataReq && !isSvgList) return false;
+
+    const w = this._datareqWaiter;
+    if (!w) return true;
+
+    if (w.expectSvgList) {
+      if (!isSvgList) return true;
+      this._finishDataReqWaiter(Buffer.from(body, 'utf8'));
+      return true;
+    }
+    if (!isDataReq) return true;
+
+    const tag = body.slice(0, body.indexOf('>') + 1);
+    const attrs = parseAttrs(tag);
+    if (attrs.filename !== w.filename) return true;
+
+    if (attrs.data == null || attrs.data === '') {
+      this.log(`datareq miss type=${w.type} file=${w.filename}`);
+      this._finishDataReqWaiter(null);
+      return true;
+    }
+
+    const nParts = parseInt(attrs.dataparts ?? '0', 10);
+    if (nParts > 1) {
+      const part = parseInt(attrs.datapart ?? '0', 10);
+      w.parts.set(part, attrs.data);
+      if (w.parts.size < nParts) return true;
+      let raw = '';
+      for (let i = 0; i < nParts; i++) raw += w.parts.get(i) ?? '';
+      this._finishDataReqWaiter(this._decodeDataReqData(w, raw));
+      return true;
+    }
+
+    this._finishDataReqWaiter(this._decodeDataReqData(w, attrs.data));
+    return true;
+  }
+
+  /** Decode one `data` payload: image types are hex, svg is escaped text (already unescaped by parseAttrs). */
+  _decodeDataReqData(waiter, rawData) {
+    if (waiter.type === 'svg') return Buffer.from(rawData, 'utf8');
+    return Buffer.from(rawData, 'hex');
+  }
+
+  _finishDataReqWaiter(result) {
+    const w = this._datareqWaiter;
+    if (!w) return;
+    this._datareqWaiter = null;
+    clearTimeout(w.timer);
+    w.resolve(result);
   }
 
   async getLclistBody() {

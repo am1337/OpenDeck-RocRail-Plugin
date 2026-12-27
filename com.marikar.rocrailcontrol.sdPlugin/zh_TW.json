@@ -101,15 +101,9 @@
     "pi.option.throttleView.speed": "速度 &amp; 方向",
     "pi.option.throttleView.speedonly": "僅速度",
     "pi.option.throttleView.directiononly": "僅方向",
-    "pi.section.http": "機車圖片設定",
-    "pi.hint.http": "必須啟用 RocRail 伺服器中的 HTTP 服務。",
-    "pi.label.httpPort": "HTTP 連接埠",
-    "pi.placeholder.httpPort": "8080",
-    "pi.label.httpBasePath": "機車圖片的 HTTP 路徑（預設為 /）",
-    "pi.placeholder.httpBasePath": "/",
-    "pi.label.httpIconBasePath": "功能圖示的 HTTP 路徑（空白 = 與機車圖片相同）",
-    "pi.placeholder.httpIconBasePath": "空白 = 與圖片相同",
-    "pi.label.accessorySvgBasePath": "配件 SVG 主題的 HTTP 路徑（空白 = 內建符號）",
-    "pi.placeholder.accessorySvgBasePath": "/svg/themes/SpDrS60"
+    "pi.section.images": "、",
+    "pi.hint.images": " Rocrail （datareq， TCP ）。",
+    "pi.label.svgThemeName": " Rocrail SVG （ = ）",
+    "pi.placeholder.svgThemeName": "SpDrS60"
   }
 }

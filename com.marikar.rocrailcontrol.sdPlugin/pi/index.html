@@ -132,16 +132,10 @@
     <input type="number" id="speedStep" min="1" max="100" data-i18n-placeholder="pi.placeholder.speedStep" placeholder="5">
   </div>
   <div class="section">
-    <h3 style="margin: 0 0 8px 0;" data-i18n-html="pi.section.http">Loco images &amp; function icons via HTTP</h3>
-    <small class="hint" data-i18n-html="pi.hint.http">Rocview / Rocrail HTTP image service must expose files (Rocview Wiki: web service). Composites download from <code>http://&lt;TCP host above&gt;:port/path/file</code>.</small>
-    <label style="margin-top:8px;" data-i18n-html="pi.label.httpPort">HTTP port (loco images &amp; icons)</label>
-    <input type="number" id="httpPort" data-i18n-placeholder="pi.placeholder.httpPort" placeholder="8080">
-    <label data-i18n-html="pi.label.httpBasePath">HTTP base path for loco images (use / for root: http://host:port/&lt;filename&gt;)</label>
-    <input type="text" id="httpBasePath" data-i18n-placeholder="pi.placeholder.httpBasePath" placeholder="/">
-    <label data-i18n="pi.label.httpIconBasePath">HTTP base path for function icons (empty = use loco image base path)</label>
-    <input type="text" id="httpIconBasePath" data-i18n-placeholder="pi.placeholder.httpIconBasePath" placeholder="empty = same as images">
-    <label data-i18n="pi.label.accessorySvgBasePath">HTTP base path for accessory SVG theme (empty = built-in symbols)</label>
-    <input type="text" id="accessorySvgBasePath" data-i18n-placeholder="pi.placeholder.accessorySvgBasePath" placeholder="/svg/themes/SpDrS60">
+    <h3 style="margin: 0 0 8px 0;" data-i18n-html="pi.section.images">Loco images, function icons &amp; accessory symbols</h3>
+    <small class="hint" data-i18n-html="pi.hint.images">Files are fetched from the Rocrail client service (datareq, same port as the TCP connection) — loco images and function icons come from the image path, accessory symbols from the SVG theme.</small>
+    <label style="margin-top:8px;" data-i18n="pi.label.svgThemeName">Rocrail SVG theme name for accessory symbols (empty = server default theme)</label>
+    <input type="text" id="svgThemeName" data-i18n-placeholder="pi.placeholder.svgThemeName" placeholder="SpDrS60">
   </div>
   <script>
     const PLUGIN_OLED_UUID = 'com.marikar.rocrailcontrol.oled';
@@ -250,10 +244,7 @@
           document.getElementById('port').value = s.port || '8051';
           document.getElementById('oledTextFontSize').value =
             s.oledTextFontSize != null && s.oledTextFontSize !== '' ? String(s.oledTextFontSize) : '';
-          document.getElementById('httpPort').value = s.httpPort || '8080';
-          document.getElementById('httpBasePath').value = s.httpBasePath || '/';
-          document.getElementById('httpIconBasePath').value = s.httpIconBasePath || '';
-          document.getElementById('accessorySvgBasePath').value = s.accessorySvgBasePath || '';
+          document.getElementById('svgThemeName').value = s.svgThemeName || '';
           document.getElementById('displayedLocos').value =
             s.displayedLocos === 'noauto' || s.displayedLocos === 'noautohalf' ? 'noauto' : 'all';
           document.getElementById('locoListDialScroll').value = dialScrollFromSaved(s.locoListDialScroll);
@@ -303,10 +294,7 @@
           host: document.getElementById('host').value || '127.0.0.1',
           port: document.getElementById('port').value || '8051',
           oledTextFontSize: ofs === '' ? '' : ofs,
-          httpPort: document.getElementById('httpPort').value || '8080',
-          httpBasePath: document.getElementById('httpBasePath').value || '/',
-          httpIconBasePath: document.getElementById('httpIconBasePath').value || '',
-          accessorySvgBasePath: document.getElementById('accessorySvgBasePath').value || '',
+          svgThemeName: document.getElementById('svgThemeName').value || '',
           displayedLocos: document.getElementById('displayedLocos').value || 'all',
           locoListDialScroll: document.getElementById('locoListDialScroll').value || 'page',
         },
@@ -354,10 +342,7 @@
     document.getElementById('host').addEventListener('change', saveGlobal);
     document.getElementById('port').addEventListener('change', saveGlobal);
     document.getElementById('oledTextFontSize').addEventListener('change', saveGlobal);
-    document.getElementById('httpPort').addEventListener('change', saveGlobal);
-    document.getElementById('httpBasePath').addEventListener('change', saveGlobal);
-    document.getElementById('httpIconBasePath').addEventListener('change', saveGlobal);
-    document.getElementById('accessorySvgBasePath').addEventListener('change', saveGlobal);
+    document.getElementById('svgThemeName').addEventListener('change', saveGlobal);
     document.getElementById('displayedLocos').addEventListener('change', saveGlobal);
     document.getElementById('locoListDialScroll').addEventListener('change', saveGlobal);
     document.getElementById('throttleView').addEventListener('change', saveThrottleView);

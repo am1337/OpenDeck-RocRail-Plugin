@@ -101,15 +101,9 @@
     "pi.option.throttleView.speed": "속도 &amp; 방향",
     "pi.option.throttleView.speedonly": "속도만",
     "pi.option.throttleView.directiononly": "방향만",
-    "pi.section.http": "기관차 이미지 설정",
-    "pi.hint.http": "RocRail 서버의 HTTP 서버가 활성화되어 있어야 합니다.",
-    "pi.label.httpPort": "HTTP 포트",
-    "pi.placeholder.httpPort": "8080",
-    "pi.label.httpBasePath": "기관차 이미지 HTTP 경로(기본 /)",
-    "pi.placeholder.httpBasePath": "/",
-    "pi.label.httpIconBasePath": "기능 아이콘 HTTP 경로(비움 = 기관차 이미지와 동일)",
-    "pi.placeholder.httpIconBasePath": "비움 = 이미지와 동일",
-    "pi.label.accessorySvgBasePath": "액세서리 SVG 테마 HTTP 경로(비움 = 내장 심볼)",
-    "pi.placeholder.accessorySvgBasePath": "/svg/themes/SpDrS60"
+    "pi.section.images": "기관차 이미지, 기능 아이콘 및 액세서리 심볼",
+    "pi.hint.images": "파일은 Rocrail 클라이언트 서비스(datareq, TCP와 동일 포트)에서 가져옵니다.",
+    "pi.label.svgThemeName": "액세서리 심볼용 Rocrail SVG 테마 (비우면 서버 기본 테마)",
+    "pi.placeholder.svgThemeName": "SpDrS60"
   }
 }

@@ -105,15 +105,9 @@
     "pi.hint.speed": "Schrittweite pro Rastung des Drehreglers. Die Einheit folgt der Lok: Prozent, oder km/h wenn die Lok im km/h-Modus läuft (V_mode). Drehen scrollt außerdem die Lokliste, solange keine Lok ausgewählt ist; die Schrittweite gilt nur im Fahrregler-Modus.",
     "pi.label.speedStep": "Geschwindigkeitsschritt pro Rastung (% oder km/h)",
     "pi.placeholder.speedStep": "leer = 5",
-    "pi.section.http": "Einstellung für die Lokbilder",
-    "pi.hint.http": "HTTP-Server in RocRail-Server muss aktiviert sein.",
-    "pi.label.httpPort": "HTTP-Port",
-    "pi.placeholder.httpPort": "8080",
-    "pi.label.httpBasePath": "HTTP-Pfad für Lokbilder (standard ist /)",
-    "pi.placeholder.httpBasePath": "/",
-    "pi.label.httpIconBasePath": "HTTP-Pfad für Funktionssymbole (leer = wie bei Lokbilder)",
-    "pi.placeholder.httpIconBasePath": "leer = wie bei Bildern",
-    "pi.label.accessorySvgBasePath": "HTTP-Pfad für Zubehör-SVG-Theme (leer = eingebaute Symbole)",
-    "pi.placeholder.accessorySvgBasePath": "/svg/themes/SpDrS60"
+    "pi.section.images": "Lokbilder, Funktionssymbole & Zubehörsymbole",
+    "pi.hint.images": "Dateien werden über den Rocrail-Client-Service geholt (datareq, gleicher Port wie die TCP-Verbindung).",
+    "pi.label.svgThemeName": "Rocrail-SVG-Theme für Zubehörsymbole (leer = Server-Standardtheme)",
+    "pi.placeholder.svgThemeName": "SpDrS60"
   }
 }
